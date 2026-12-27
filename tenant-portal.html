@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#5b21b6"><title>Klea Property Management | Shared Portal</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style>
+        html { scroll-behavior: smooth; }
+        .active-nav { background-color: rgba(255, 255, 255, 0.15); border-radius: 0.375rem; }
+        .text-maroon-800 { color: #800000; }
+        .bg-maroon-800 { background-color: #800000; }
+        .border-maroon-800 { border-color: #800000; }
+        #side-nav-links {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,.55) rgba(255,255,255,.10);
+            scrollbar-gutter: stable;
+        }
+        #side-nav-links::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        #side-nav-links::-webkit-scrollbar-track {
+            background: rgba(255,255,255,.10);
+        }
+
+        #side-nav-links::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,.45);
+            border-radius: 10px;
+        }
+
+        #side-nav-links::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,.75);
+        }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .klea-brand-mark{width:36px;height:30px;display:block;object-fit:contain}
+        @media(max-width:767px){.klea-brand-mark{width:30px;height:26px}#main-sidebar .bg-purple-800{padding-left:.75rem;padding-right:.75rem}}
+    .field-label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:.35rem;letter-spacing:.02em}
+select{position:relative;z-index:2;pointer-events:auto;appearance:auto;-webkit-appearance:menulist;background-color:#fff} select option{background:#fff;color:#111827} .modal-panel{position:relative;z-index:1}</style></head><body class="bg-gray-50 min-h-screen">
+<header class="bg-purple-950 text-white px-4 md:px-8 py-3 flex items-center justify-between shadow-lg"><div class="flex items-center gap-3"><img src="/klea-logo.svg" alt="Klea" class="w-10 h-9 object-contain" onerror="this.style.display='none'"><div><div class="font-black tracking-wide">KLEA</div><div class="text-[9px] tracking-[.2em] text-purple-200">PROPERTY MANAGEMENT</div></div></div><div class="flex items-center gap-3"><span id="portal-view-label" class="text-xs text-purple-200 hidden sm:inline">Secure client portal</span><button id="portal-logout" class="bg-white text-purple-950 rounded-lg px-3 py-2 text-xs font-bold">Log out</button></div></header>
+<main class="max-w-7xl mx-auto p-3 md:p-6"><section id="tenant-portal" class="page-section hidden space-y-6">
+                <div class="bg-gradient-to-r from-purple-700 to-indigo-800 p-6 rounded-2xl text-white shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-black" id="tp-welcome">Welcome back!</h2>
+                        <p class="text-purple-200 text-xs mt-1 font-mono" id="tp-email-sub">account: --</p>
+                    </div>
+                    <span class="px-3 py-1.5 bg-white bg-opacity-20 backdrop-blur-md text-white text-xs font-bold rounded-lg border border-purple-400" id="tp-unit-badge">Unit: --</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-500">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Available Wallet</div>
+                        <div class="text-xl font-black text-gray-800 mt-1">Ksh <span id="tp-wallet">0</span></div>
+                    </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-indigo-500">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Base Contract Rent</div>
+                        <div class="text-xl font-black text-gray-800 mt-1">Ksh <span id="tp-rent">0</span></div>
+                    </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-rose-500">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Arrears Balance Due</div>
+                        <div class="text-xl font-black text-rose-600 mt-1">Ksh <span id="tp-outstanding">0</span></div>
+                    </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-yellow-500">
+                            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Pending Bills</div>
+                            <div class="text-xl font-black text-yellow-700 mt-1">Ksh <span id="tp-pending-bills">0</span></div>
+                        </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="openMpesaPaymentModal(currentTenantEmail)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold text-xs shadow-sm">Pay with M-Pesa</button>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border shadow-sm max-w-2xl mx-auto">
+                    <h3 class="font-bold text-sm text-purple-900 border-b pb-2 mb-3 flex items-center justify-between">
+                        <span>Payment History</span>
+                        <span class="text-[11px] text-gray-400 font-semibold" id="tp-history-count">0 records</span>
+                    </h3>
+                    <div class="overflow-x-auto rounded border">
+                        <table class="w-full text-left min-w-[560px] text-xs">
+                            <thead class="bg-gray-50 text-gray-500 uppercase font-semibold border-b">
+                                <tr>
+                                    <th class="p-3">Date</th>
+                                    <th class="p-3">Method</th>
+                                    <th class="p-3">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tp-payment-history-body" class="divide-y divide-gray-100 text-gray-600"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border shadow-sm max-w-xl mx-auto">
+                    <h3 class="font-bold text-sm text-purple-900 border-b pb-2 mb-3 flex items-center justify-between">
+                        <span>Chat Support with Haven Admin Agent</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </h3>
+                    <div id="tp-chat-messages-container" class="h-64 overflow-y-auto p-3 bg-gray-50 rounded border mb-3 space-y-2 no-scrollbar text-xs"></div>
+                    <div class="flex gap-2 items-center">
+                        <input type="file" id="tp-chat-attachment" class="hidden" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" onchange="handleChatAttachmentSelect('Tenant', this.files)" />
+                        <button type="button" onclick="document.getElementById('tp-chat-attachment').click()" class="shrink-0 bg-gray-100 hover:bg-gray-200 text-purple-700 p-2 rounded-lg border border-gray-200" title="Upload document or image">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16.5v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0 0l-4-4m4 4l4-4"></path></svg>
+                        </button>
+                        <input type="text" id="tp-chat-input" placeholder="Type message to agent..." onkeyup="if(event.key === 'Enter') sendUserSideMessage('Tenant')" class="flex-1 p-2 border rounded-lg text-xs outline-none">
+                        <button onclick="sendUserSideMessage('Tenant')" class="bg-purple-600 text-white px-4 py-1.5 rounded-lg font-bold text-xs">Send</button>
+                    </div>
+                </div>
+            </section></main><script>
+const $=id=>document.getElementById(id);const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>'Ksh '+Number(v||0).toLocaleString('en-KE',{minimumFractionDigits:0,maximumFractionDigits:2});
+let portalData=null,portalRole=location.pathname.includes('tenant-portal')?'tenant':'landlord',currentTenantEmail='',currentLandlordEmail='',landlordPieInstance=null;
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',cache:'no-store',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>({message:'Unexpected server response'}));if(!r.ok)throw new Error(d.message||'Request failed');return d;}
+function setText(id,v){const e=$(id);if(e)e.textContent=v;}
+function renderChat(messages,client){const id=portalRole==='tenant'?'tp-chat-messages-container':'lp-chat-messages-container';const box=$(id);if(!box)return;box.innerHTML=(messages||[]).map(m=>{const mine=(m.sender||'').toLowerCase()===client.toLowerCase(),a=m.attachment;const attachment=a?`<div class="mt-2 text-[10px]"><a class="underline" href="${esc(a.file_data||'#')}" download="${esc(a.file_name)}">${esc(a.file_name)}</a></div>`:'';return `<div class="flex ${mine?'justify-end':'justify-start'} w-full"><div class="max-w-[80%] rounded-lg p-2 shadow-sm ${mine?(portalRole==='tenant'?'bg-purple-600 text-white':'bg-indigo-600 text-white'):'bg-gray-200 text-gray-800'}"><p class="break-words">${esc(m.message_text||m.text)}</p>${attachment}<span class="block text-[8px] text-right mt-1 opacity-60">${esc(m.message_date||m.timestamp||'')}</span></div></div>`}).join('')||'<p class="text-center text-gray-400 italic py-4">No message history logs. Send a message to connect with administration.</p>';box.scrollTop=box.scrollHeight;}
+async function loadChat(){try{const q=new URLSearchParams(location.search);const adminContext=q.get('preview')?'?role='+portalRole+'&contact='+encodeURIComponent(q.get('preview')):'';const d=await api('/api/portal/messages'+adminContext);const client=portalRole==='tenant'?currentTenantEmail:currentLandlordEmail;renderChat(d.messages,client);}catch(e){console.warn('Chat history unavailable',e.message)}}
+let pendingAttachment=null;function handleChatAttachmentSelect(_role,files){const f=files&&files[0];if(!f){pendingAttachment=null;return;}const rd=new FileReader();rd.onload=()=>pendingAttachment={name:f.name,type:f.type,size:f.size,dataUrl:rd.result};rd.readAsDataURL(f)}async function sendPortalMessage(){const input=$(portalRole==='tenant'?'tp-chat-input':'lp-chat-input');if(!input||!input.value.trim())return;const q=new URLSearchParams(location.search);try{await api('/api/portal/messages',{method:'POST',body:JSON.stringify({text:input.value.trim(),attachment:pendingAttachment,role:portalRole,contact:q.get('preview')||''})});input.value='';pendingAttachment=null;const file=$(portalRole==='tenant'?'tp-chat-attachment':'lp-chat-attachment');if(file)file.value='';await loadChat();}catch(e){alert(e.message)}}
+async function logout(){try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'})}finally{location.href='/auth.html'}}$('portal-logout').addEventListener('click',logout);
+function renderTenant(d){const t=d.tenant||{},payments=d.payments||[],invoices=d.invoices||[];currentTenantEmail=t.email||'';setText('tp-welcome','Welcome back, '+(t.name||'Tenant'));setText('tp-email-sub','Verified account link: '+(t.email||t.phone||''));setText('tp-unit-badge','Assigned Slot Ref: '+(t.unit_code||'—'));setText('tp-wallet',Number(t.balance??t.wallet_balance??0).toLocaleString('en-KE'));setText('tp-rent',Number(t.monthly_rate||0).toLocaleString('en-KE'));setText('tp-outstanding',Number(t.ledger_outstanding??t.arrears??0).toLocaleString('en-KE'));const util=Number(t.monthly_utilities||0);setText('tp-pending-bills',util.toLocaleString('en-KE'));setText('tp-history-count',payments.length+' records');const body=$('tp-payment-history-body');if(body)body.innerHTML=payments.map(p=>`<tr><td class="p-3 font-mono text-[11px]">${esc(p.payment_date||p.created_at)}</td><td class="p-3 text-purple-700 font-semibold">${esc(p.payment_method)}</td><td class="p-3 font-black text-emerald-600">${money(p.amount)}</td></tr>`).join('')||'<tr><td colspan="3" class="p-3 text-center italic text-gray-400">No payments recorded yet.</td></tr>';}
+function renderLandlord(d){const ps=d.properties||[],us=d.units||[],utils=d.utilities||[],pay=d.paymentSummary||[];currentLandlordEmail=d.landlord?.email||'';setText('lp-welcome',d.landlord?.name||'Landlord Portfolio Workspace');setText('lp-email-sub','Verified: '+currentLandlordEmail+(d.landlord?.phone?' | Phone: '+d.landlord.phone:''));const occ=us.filter(x=>x.status==='Occupied').length,vac=us.filter(x=>x.status==='Vacant').length,collected=pay.reduce((s,x)=>s+Number(x.collected||0),0),expected=ps.reduce((s,x)=>s+Number(x.scheduled_rent||0),0);setText('lp-stat-properties',ps.length+' Buildings');setText('lp-stat-occupied',occ+' Occupied Slots');setText('lp-stat-vacant',vac+' Vacant Slots');setText('lp-stat-collected',money(collected));setText('lp-stat-expected',money(expected));const tb=$('lp-table-body');if(tb)tb.innerHTML=ps.map(p=>`<tr><td class="p-2 font-bold">${esc(p.name)}</td><td class="p-2">${esc(p.location)}</td><td class="p-2 text-center">${Number(p.total_units||0)}</td></tr>`).join('')||'<tr><td colspan="3" class="p-3 text-center text-gray-400">No properties assigned.</td></tr>';const ub=$('lp-utilities-body');if(ub)ub.innerHTML=utils.map(u=>`<tr><td class="p-2 font-bold">${esc(u.property_name)}</td><td class="p-2">${money(u.loan_amount)}</td><td class="p-2">${money(u.monthly_total)}</td><td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.cleared?'text-emerald-700 bg-emerald-100':'text-amber-700 bg-amber-100'}">${u.cleared?'Cleared':'Not Cleared'}</span></td></tr>`).join('')||'<tr><td colspan="4" class="p-3 text-center text-gray-400">No utilities records.</td></tr>';if(typeof Chart!=='undefined'&&$('landlordPieChart')){if(landlordPieInstance)landlordPieInstance.destroy();landlordPieInstance=new Chart($('landlordPieChart').getContext('2d'),{type:'pie',data:{labels:['Occupied Units','Vacant Units'],datasets:[{data:[occ,vac],backgroundColor:['#800000','#e2e8f0']}]},options:{responsive:true,maintainAspectRatio:false}})}}
+async function loadPortal(){try{const u=await api('/api/auth/me');const params=new URLSearchParams(location.search);const preview=params.get('preview');const isAdminPreview=u.role==='admin'&&Boolean(preview&&preview.trim());if(u.role!==portalRole&&!isAdminPreview){location.replace(u.role==='admin'?'/index.html':u.role==='tenant'?'/tenant-portal.html':'/landlord-portal.html');return;}const endpoint=portalRole==='tenant'?'/api/tenant-portal/me':'/api/landlord-portal/me';const d=await api(endpoint+(isAdminPreview?'?contact='+encodeURIComponent(preview):''));portalData=d;if(portalRole==='tenant')renderTenant(d);else renderLandlord(d);const portalSection=$(portalRole+'-portal');if(portalSection)portalSection.classList.remove('hidden');await loadChat();const viewLabel=$('portal-view-label');if(viewLabel&&isAdminPreview)viewLabel.textContent='Administrator preview · '+(preview||'');}catch(e){document.querySelector('main').innerHTML=`<div class="bg-white border border-red-200 text-red-700 rounded-xl p-5">${esc(e.message)}<div class="mt-3"><button class="bg-purple-700 text-white rounded px-4 py-2" onclick="location.reload()">Retry</button></div></div>`}}
+window.sendUserSideMessage=sendPortalMessage;window.handleChatAttachmentSelect=handleChatAttachmentSelect;window.openMpesaPaymentModal=()=>alert('M-Pesa payment requests are handled through the payment process configured by Klea management. Please contact the property manager to complete a payment.');
+loadPortal();
+</script></body></html>

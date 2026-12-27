@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1504 1005" role="img" aria-labelledby="title desc">
+  <title id="title">Klea Property Management</title>
+  <desc id="desc">A simple house outline with a bold K formed inside it.</desc>
+  <g fill="none" stroke="#7B42F1" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 520 680 50 1180 350 1172 880"/>
+    <path d="M555 355V880M555 575 875 355M555 620 875 870"/>
+  </g>
+</svg>
